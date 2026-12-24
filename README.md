@@ -9,19 +9,3 @@ Built for **CodeStorm, Hack Day Karachi (Task 5 of 6: Power at home)** using **R
 - **Bonus — AI Bill Reader (Gemini):** Upload a bill photo to get a simple explanation in English or Urdu (plus a sample demo mode).
 - **Bilingual (English / Urdu RTL) & Dark / Light Theme.**
 
-## Setup Supabase (4 Tables)
-1. Open your Supabase project → **SQL Editor**.
-2. Paste and run [`supabase/schema.sql`](./supabase/schema.sql) to create:
-   - `areas` (seeded with 10 Karachi areas)
-   - `reminders`
-   - `appliances`
-   - `bill_estimates`
-3. Copy `.env.example` to `.env` and fill in your credentials:
-   ```env
-   VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
-   VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
-   VITE_GEMINI_API_KEY= # optional
-   ```
-4. Restart the dev server (`npm run dev`).
-
-> Even without `.env` keys, Bijli Buddy works smoothly in **Local Demo Mode** using `localStorage`.

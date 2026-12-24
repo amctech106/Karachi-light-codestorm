@@ -1,11 +1,26 @@
 export async function analyzeBillImage({ file, apiKey, lang = 'en' }) {
-  const key = (apiKey || import.meta.env.VITE_GEMINI_API_KEY || '').trim();
-  if (!key) {
-    throw new Error('MISSING_KEY');
-  }
-
   const base64Data = await fileToBase64(file);
   const mimeType = file.type || 'image/jpeg';
+  const key = (apiKey || import.meta.env.VITE_GEMINI_API_KEY || '').trim();
+
+  // Call the server-side proxy when no client key is supplied (keeps key hidden on Vercel)
+  if (!key) {
+    const proxyRes = await fetch('/api/analyze-bill', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageBase64: base64Data, mimeType, lang }),
+    });
+
+    if (proxyRes.ok) {
+      return proxyRes.json();
+    }
+
+    const proxyErr = await proxyRes.json().catch(() => ({}));
+    if (proxyRes.status === 404 || proxyRes.status === 503 || proxyErr?.error === 'MISSING_KEY') {
+      throw new Error('MISSING_KEY');
+    }
+    throw new Error(proxyErr?.error || `Gemini Proxy Error (${proxyRes.status})`);
+  }
 
   const prompt =
     lang === 'ur'
@@ -28,7 +43,7 @@ export async function analyzeBillImage({ file, apiKey, lang = 'en' }) {
   "saving_tips": ["Practical tip 1", "Practical tip 2", "Practical tip 3"]
 }`;
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`;
 
   const response = await fetch(endpoint, {
     method: 'POST',

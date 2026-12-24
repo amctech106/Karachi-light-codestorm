@@ -59,15 +59,10 @@ export default function AiReaderPage({ onSaveEstimate, showToast }) {
       setError(t('aiErrorMissingImage'));
       return;
     }
-    const effectiveKey = (apiKey || import.meta.env.VITE_GEMINI_API_KEY || '').trim();
-    if (!effectiveKey) {
-      setError(t('aiErrorMissingKey'));
-      return;
-    }
 
     setLoading(true);
     try {
-      const data = await analyzeBillImage({ file, apiKey: effectiveKey, lang });
+      const data = await analyzeBillImage({ file, apiKey, lang });
       setResult(data);
     } catch (err) {
       setError(err?.message === 'MISSING_KEY' ? t('aiErrorMissingKey') : err?.message || 'Error');
@@ -189,19 +184,28 @@ export default function AiReaderPage({ onSaveEstimate, showToast }) {
           </div>
 
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
-            <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300">
-              <KeyRound className="w-4 h-4 text-amber-500" />
-              {t('geminiKeyLabel')}
-            </label>
-            <input
-              type="password"
-              value={apiKey}
-              onChange={(e) => handleApiKeyChange(e.target.value)}
-              dir="ltr"
-              placeholder={t('geminiKeyPlaceholder')}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500"
-            />
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">{t('geminiKeyHint')}</p>
+            <details className="group">
+              <summary className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer list-none">
+                <span className="flex items-center gap-2">
+                  <KeyRound className="w-3.5 h-3.5 text-amber-500" />
+                  {t('geminiKeyLabel')}
+                </span>
+                <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                  {apiKey ? '●' : '+'}
+                </span>
+              </summary>
+              <div className="pt-3 space-y-2">
+                <input
+                  type="password"
+                  value={apiKey}
+                  onChange={(e) => handleApiKeyChange(e.target.value)}
+                  dir="ltr"
+                  placeholder={t('geminiKeyPlaceholder')}
+                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{t('geminiKeyHint')}</p>
+              </div>
+            </details>
 
             {error && (
               <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-300">

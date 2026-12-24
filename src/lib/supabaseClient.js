@@ -1,0 +1,22 @@
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
+
+const looksValid =
+  Boolean(supabaseUrl) &&
+  Boolean(supabaseAnonKey) &&
+  supabaseUrl.startsWith('https://') &&
+  !supabaseUrl.includes('YOUR_PROJECT_ID') &&
+  !supabaseAnonKey.includes('YOUR_SUPABASE_ANON_KEY');
+
+export const isSupabaseConfigured = looksValid;
+
+export const supabase = looksValid
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+      },
+    })
+  : null;
